@@ -1,3 +1,4 @@
+import os
 import secrets
 from collections.abc import Generator
 from datetime import datetime, timezone
@@ -42,6 +43,12 @@ scheduler = BackgroundScheduler(timezone="UTC")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Vercel runs this app as short-lived serverless instances. A background
+    # scheduler in every instance adds cold-start work and can duplicate jobs.
+    if os.getenv("VERCEL") == "1":
+        yield
+        return
+
     scheduler.add_job(
         send_due_reminders,
         trigger="interval",
@@ -74,8 +81,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Create database tables for registered models.
-Base.metadata.create_all(bind=engine)
+# Tables are created during local setup/migrations. Avoid a database metadata
+# round-trip on every Vercel serverless cold start.
+if os.getenv("VERCEL") != "1":
+    Base.metadata.create_all(bind=engine)
 
 
 
