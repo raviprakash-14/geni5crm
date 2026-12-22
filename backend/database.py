@@ -5,6 +5,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import NullPool
 
 load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
 
@@ -20,12 +21,11 @@ class Base(DeclarativeBase):
 
 engine_options = {"pool_pre_ping": True}
 
-if os.getenv("VERCEL") == "1":
+if os.getenv("VERCEL"):
     # Keep each serverless instance's connection footprint small. Supabase's
     # transaction pooler requires psycopg's automatic prepared statements off.
     engine_options.update(
-        pool_size=1,
-        max_overflow=0,
+        poolclass=NullPool,
         connect_args={"prepare_threshold": None},
     )
 

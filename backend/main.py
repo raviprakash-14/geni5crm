@@ -39,13 +39,14 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from followup_reminders import send_due_reminders
 scheduler = BackgroundScheduler(timezone="UTC")
+ENABLE_REMINDER_SCHEDULER = os.getenv("ENABLE_REMINDER_SCHEDULER") == "1"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Vercel runs this app as short-lived serverless instances. A background
     # scheduler in every instance adds cold-start work and can duplicate jobs.
-    if os.getenv("VERCEL") == "1":
+    if not ENABLE_REMINDER_SCHEDULER:
         yield
         return
 
