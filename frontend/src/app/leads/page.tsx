@@ -411,7 +411,7 @@ setClients(
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-5 py-4 backdrop-blur-xl md:px-10">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
           <Link href="/" className="flex items-center text-xl font-extrabold tracking-tight text-slate-900">
-                        <span className="text-3xl font-black tracking-tight text-indigo-800">Geni<span className="text-violet-600">5</span></span>
+                        <img src="/geni5-logo.png" alt="Geni5" className="h-10 w-auto object-contain object-left" />
             <span className="ml-3 hidden border-l border-slate-200 pl-3 text-sm font-medium text-slate-500 sm:inline">
               CRM Workspace
             </span>
