@@ -173,7 +173,9 @@ export default function UsersPage() {
 
       setShowForm(false);
       setForm(EMPTY_FORM);
-      setSuccess("User created successfully.");
+      setSuccess(
+        `User ${form.full_name.trim()} added successfully. They can log in with ${form.email.trim().toLowerCase()} and the temporary password you entered.`
+      );
       await loadUsers();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create user.");

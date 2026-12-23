@@ -235,6 +235,12 @@ useEffect(() => {
     setSuccess("");
     setError("");
     setShowForm(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById("lead-form")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
   }
 
   function openEditForm(lead: Lead) {
@@ -636,6 +642,7 @@ useEffect(() => {
         {showForm && (
           <form
             onSubmit={saveLead}
+            id="lead-form"
             className="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/40 sm:grid-cols-2"
           >
             <div className="flex items-center justify-between sm:col-span-2">

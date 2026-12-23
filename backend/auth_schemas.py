@@ -26,6 +26,7 @@ class TokenResponse(BaseModel):
 class AdminUserCreate(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=1, max_length=150)
+    password: str = Field(min_length=12, max_length=128)
     role: Literal["salesperson", "client"] = "salesperson"
 
 

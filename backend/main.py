@@ -868,29 +868,17 @@ def create_user(
             detail="A user with this email already exists.",
         )
 
-    # An unusable random password is stored until activation.
-    temporary_password = secrets.token_urlsafe(32)
-
     user = User(
         email=email,
         full_name=full_name,
-        hashed_password=hash_password(temporary_password),
+        hashed_password=hash_password(payload.password),
         role=payload.role,
-        is_active=False,
+        is_active=True,
     )
 
     try:
         db.add(user)
         db.flush()
-
-        raw_token = create_auth_token(db, user, "invitation")
-
-        send_auth_email(
-            user.email,
-            user.full_name,
-            "invitation",
-            raw_token,
-        )
 
         db.commit()
         db.refresh(user)
