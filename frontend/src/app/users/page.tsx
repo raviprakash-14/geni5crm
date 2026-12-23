@@ -55,6 +55,8 @@ export default function UsersPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [currentUser, setCurrentUser] = useState<CRMUser | null>(null);
+  const [passwordUser, setPasswordUser] = useState<number | null>(null);
+  const [newPassword, setNewPassword] = useState("");
 
   const handleUnauthorized = useCallback(() => {
     localStorage.removeItem("access_token");
@@ -215,6 +217,33 @@ export default function UsersPage() {
       await loadUsers();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update user.");
+    }
+  }
+
+  async function changePassword(user: CRMUser) {
+    if (newPassword.length < 12) {
+      setError("Password must be at least 12 characters.");
+      return;
+    }
+    setError("");
+    setSuccess("");
+    try {
+      const token = getToken();
+      if (!token) return;
+      const response = await fetch(`${API_URL}/api/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ password: newPassword }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.detail || "Could not change password.");
+      }
+      setPasswordUser(null);
+      setNewPassword("");
+      setSuccess(`Password changed successfully for ${user.full_name}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not change password.");
     }
   }
 
@@ -526,6 +555,7 @@ export default function UsersPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {users.map((user) => (
+                    <>
                     <tr key={user.id} className="hover:bg-slate-50">
                       <td className="whitespace-nowrap px-5 py-4 font-semibold">
                         {user.full_name}
@@ -577,6 +607,17 @@ className="inline-flex w-28 items-center justify-center rounded-lg border border
                           </button>
                           <button
                             type="button"
+                            onClick={() => {
+                              setError("");
+                              setPasswordUser(passwordUser === user.id ? null : user.id);
+                              setNewPassword("");
+                            }}
+                            className="inline-flex w-32 items-center justify-center rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                          >
+                            {passwordUser === user.id ? "Cancel password" : "Change password"}
+                          </button>
+                          <button
+                            type="button"
                             disabled={user.id === currentUser?.id}
                             onClick={() => void deleteUser(user)}
                             title={user.id === currentUser?.id ? "You cannot delete your own account" : `Delete ${user.full_name}`}
@@ -589,6 +630,20 @@ className="inline-flex w-28 items-center justify-center rounded-lg border border
                         </div>
                       </td>
                     </tr>
+                    {passwordUser === user.id && (
+                      <tr key={`${user.id}-password`} className="bg-indigo-50/40">
+                        <td colSpan={6} className="px-5 py-3">
+                          <form onSubmit={(event) => { event.preventDefault(); void changePassword(user); }} className="flex flex-wrap items-end gap-3">
+                            <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                              New password (minimum 12 characters)
+                              <input type="password" required minLength={12} maxLength={128} autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal" />
+                            </label>
+                            <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Save password</button>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                    </>
                   ))}
                 </tbody>
               </table>
