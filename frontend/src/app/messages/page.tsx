@@ -151,13 +151,20 @@ export default function SalespersonMessagesPage() {
             : leadData[0]?.id ?? null,
         );
 
+        // Render the inbox immediately. Preview messages are supplementary and
+        // must not block the whole page when one request is slow or unavailable.
+        setLoading(false);
+
         const previewResults = await Promise.all(
-          leadData.map(async (lead) => {
+          leadData.slice(0, 30).map(async (lead) => {
             try {
+              const controller = new AbortController();
+              const timeout = window.setTimeout(() => controller.abort(), 5000);
               const response = await fetch(
                 `${API_URL}/leads/${lead.id}/messages`,
-                { headers: { Authorization: `Bearer ${accessToken}` } },
+                { headers: { Authorization: `Bearer ${accessToken}` }, signal: controller.signal },
               );
+              window.clearTimeout(timeout);
               if (!response.ok) return null;
 
               const list: Message[] = await response.json();
