@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import {
   LayoutDashboard,
   Users,
@@ -294,7 +293,7 @@ export default function UsersPage() {
     <div className="min-h-screen bg-[#f6f7fb] text-slate-900 md:flex">
       <aside className="border-b border-slate-200/80 bg-white p-5 shadow-sm md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:border-b-0 md:border-r md:p-6 md:shadow-none">
         <h1 className="text-2xl font-bold tracking-tight">
-          <Image
+          <img
             src="/geni5-logo.png"
             alt="Geni5"
             width={100}

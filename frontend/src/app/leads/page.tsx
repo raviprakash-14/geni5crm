@@ -3,7 +3,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -412,7 +411,7 @@ setClients(
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-5 py-4 backdrop-blur-xl md:px-10">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
           <Link href="/" className="flex items-center text-xl font-extrabold tracking-tight text-slate-900">
-            <Image
+                        <img
                         src="/geni5-logo.png"
                         alt="Geni5"
                         width={100}
