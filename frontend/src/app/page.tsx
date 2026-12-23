@@ -466,14 +466,7 @@ useEffect(() => {
     <div className="min-h-screen bg-[#f6f7fb] text-slate-900 md:flex">
       <aside className="border-r border-slate-200/80 bg-white p-5 shadow-sm md:sticky md:top-0 md:flex md:min-h-screen md:w-64 md:flex-col">
         <h1 className="text-2xl font-bold tracking-tight">
-  <img
-  src="/geni5-logo.png"
-  alt="Geni5"
-  width={100}
-  height={36}
-  priority
-  className="h-8 w-auto object-contain object-left"
-/>  
+  <span className="text-3xl font-black tracking-tight text-indigo-800">Geni<span className="text-violet-600">5</span></span>
           <span className="mt-1 block text-sm font-medium text-slate-500">
             CRM Workspace
           </span>
