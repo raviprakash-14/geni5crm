@@ -117,9 +117,13 @@ export default function LeadsPage() {
       const token = getToken();
       if (!token) return;
 
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
       const response = await fetch(`${API_URL}/api/leads`, {
         headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
       });
+      window.clearTimeout(timeout);
 
       if (response.status === 401) {
         handleUnauthorized();

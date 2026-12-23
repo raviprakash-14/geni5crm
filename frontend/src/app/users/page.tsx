@@ -82,9 +82,19 @@ export default function UsersPage() {
       const token = getToken();
       if (!token) return;
 
-      const meResponse = await fetch(`${API_URL}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
+      const [meResponse, response] = await Promise.all([
+        fetch(`${API_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        }),
+        fetch(`${API_URL}/api/users`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        }),
+      ]);
+      window.clearTimeout(timeout);
 
       if (meResponse.status === 401) {
         handleUnauthorized();
@@ -102,10 +112,6 @@ export default function UsersPage() {
         setError("Only Geni5 Admins can access user management.");
         return;
       }
-
-      const response = await fetch(`${API_URL}/api/users`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
 
       if (response.status === 401) {
         handleUnauthorized();
